@@ -1,0 +1,44 @@
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: docker/app.Dockerfile  # <— point to docker/app.Dockerfile
+    image: wandkb-app
+    env_file:
+      - ../.env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - redis
+
+  worker:
+    build:
+      context: ..
+      dockerfile: docker/app.Dockerfile
+    image: wandkb-app
+    env_file:
+      - ../.env
+    command: ["celery", "-A", "app.workers.celery_app.celery_app", "worker", "-Q", "ingest", "--loglevel=info"]
+    depends_on:
+      - redis
+      - postgres
+
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: wand
+      POSTGRES_PASSWORD: wandpw
+      POSTGRES_DB: wand
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:

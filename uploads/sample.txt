@@ -1,0 +1,1 @@
+Transformers replace recurrence with attention, enabling parallel training and better long-range modeling.
